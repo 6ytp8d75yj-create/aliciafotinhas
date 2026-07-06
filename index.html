@@ -54,6 +54,7 @@
             background: #000;
             margin-bottom: 15px;
             display: none;
+            transform: scaleX(-1);
         }
 
         video.active {
@@ -70,6 +71,36 @@
 
         canvas.active {
             display: block;
+        }
+
+        .camera-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .camera-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .camera-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .camera-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
         }
 
         .button-group {
@@ -206,6 +237,11 @@
                 padding: 10px 15px;
                 font-size: 12px;
             }
+
+            .camera-btn {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
         }
     </style>
 </head>
@@ -216,6 +252,11 @@
 
         <div class="status" id="status">
             Acessando câmera...
+        </div>
+
+        <div class="camera-toggle">
+            <button class="camera-btn active" id="frontBtn" onclick="switchCamera('user')">📱 Frontal</button>
+            <button class="camera-btn" id="backBtn" onclick="switchCamera('environment')">📷 Traseira</button>
         </div>
 
         <div class="camera-section">
@@ -237,7 +278,7 @@
             <div class="gallery" id="gallery"></div>
         </div>
 
-        <p class="info-text">💡 Use a câmera traseira para melhores resultados</p>
+        <p class="info-text">💡 Alterne entre câmera frontal e traseira conforme necessário</p>
     </div>
 
     <script>
@@ -249,10 +290,13 @@
         const stopBtn = document.getElementById('stopBtn');
         const captureBtn = document.getElementById('captureBtn');
         const downloadBtn = document.getElementById('downloadBtn');
+        const frontBtn = document.getElementById('frontBtn');
+        const backBtn = document.getElementById('backBtn');
 
         let stream = null;
         let capturedImages = [];
         let currentImageData = null;
+        let currentFacingMode = 'user'; // 'user' = frontal, 'environment' = traseira
 
         // Configurar o canvas com o tamanho da janela
         function resizeCanvas() {
@@ -265,19 +309,24 @@
 
         // Iniciar câmera automaticamente ao carregar a página
         window.addEventListener('load', () => {
-            startCamera();
+            startCamera('user');
         });
 
         // Iniciar câmera
-        async function startCamera() {
+        async function startCamera(facingMode = 'user') {
             try {
+                // Parar stream anterior se existir
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+
                 status.textContent = '⏳ Acessando câmera...';
                 status.className = '';
+                currentFacingMode = facingMode;
 
-                // Tentar acessar a câmera traseira (environment)
                 const constraints = {
                     video: {
-                        facingMode: { ideal: 'environment' },
+                        facingMode: facingMode,
                         width: { ideal: 1280 },
                         height: { ideal: 720 }
                     },
@@ -296,11 +345,26 @@
                 captureBtn.disabled = false;
                 downloadBtn.disabled = true;
 
+                // Atualizar botões de câmera
+                if (facingMode === 'user') {
+                    frontBtn.classList.add('active');
+                    backBtn.classList.remove('active');
+                } else {
+                    backBtn.classList.add('active');
+                    frontBtn.classList.remove('active');
+                }
+
             } catch (error) {
                 console.error('Erro ao acessar câmera:', error);
                 status.textContent = '❌ Erro: Permissão de câmera negada. Verifique as configurações do seu celular.';
                 status.className = 'error';
             }
+        }
+
+        // Mudar câmera
+        function switchCamera(facingMode) {
+            if (currentFacingMode === facingMode) return;
+            startCamera(facingMode);
         }
 
         // Parar câmera
@@ -332,7 +396,16 @@
             try {
                 canvas.width = video.videoWidth;
                 canvas.height = video.videoHeight;
-                ctx.drawImage(video, 0, 0);
+                
+                // Se for câmera frontal, espelhar a imagem
+                if (currentFacingMode === 'user') {
+                    ctx.save();
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(video, -canvas.width, 0);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(video, 0, 0);
+                }
 
                 canvas.classList.add('active');
                 video.classList.remove('active');
