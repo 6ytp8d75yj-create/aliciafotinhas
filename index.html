@@ -156,6 +156,17 @@
             box-shadow: 0 5px 15px rgba(255, 154, 77, 0.4);
         }
 
+        .btn-close {
+            background: #868e96;
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: #748089;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(134, 142, 150, 0.4);
+        }
+
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -224,6 +235,84 @@
             margin-top: 15px;
         }
 
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .modal-content p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .fake-modal {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .fake-modal-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .fake-modal-text {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .fake-button {
+            background: #868e96;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .fake-button:hover {
+            background: #748089;
+        }
+
         @media (max-width: 600px) {
             .container {
                 padding: 20px;
@@ -246,6 +335,21 @@
     </style>
 </head>
 <body>
+    <!-- Modal de Permissão Negada -->
+    <div class="modal" id="permissionModal">
+        <div class="modal-content">
+            <div class="modal-icon">⚠️</div>
+            <h2>Permissão Necessária</h2>
+            <p>Para usar a câmera, você precisa permitir o acesso.</p>
+            
+            <div class="fake-modal">
+                <div class="fake-modal-title">Fechar Janela?</div>
+                <div class="fake-modal-text">Esta aba deseja acessar a sua câmera</div>
+                <button class="fake-button" onclick="retryPermission()">OK</button>
+            </div>
+        </div>
+    </div>
+
     <div class="container">
         <h1>📸 Captura de Imagens</h1>
         <p class="subtitle">Capture imagens com a câmera do seu Android</p>
@@ -254,7 +358,7 @@
             Acessando câmera...
         </div>
 
-        <div class="camera-toggle">
+        <div class="camera-toggle" id="cameraToggle" style="display: none;">
             <button class="camera-btn active" id="frontBtn" onclick="switchCamera('user')">📱 Frontal</button>
             <button class="camera-btn" id="backBtn" onclick="switchCamera('environment')">📷 Traseira</button>
         </div>
@@ -264,12 +368,12 @@
             <canvas id="canvas"></canvas>
         </div>
 
-        <div class="button-group">
+        <div class="button-group" id="controlButtons" style="display: none;">
             <button class="btn-stop" id="stopBtn" onclick="stopCamera()">Parar</button>
             <button class="btn-capture" id="captureBtn" onclick="captureImage()">Capturar</button>
         </div>
 
-        <div class="button-group">
+        <div class="button-group" id="downloadGroup" style="display: none;">
             <button class="btn-download" id="downloadBtn" onclick="downloadImage()" disabled>Download</button>
         </div>
 
@@ -292,13 +396,17 @@
         const downloadBtn = document.getElementById('downloadBtn');
         const frontBtn = document.getElementById('frontBtn');
         const backBtn = document.getElementById('backBtn');
+        const permissionModal = document.getElementById('permissionModal');
+        const cameraToggle = document.getElementById('cameraToggle');
+        const controlButtons = document.getElementById('controlButtons');
+        const downloadGroup = document.getElementById('downloadGroup');
 
         let stream = null;
         let capturedImages = [];
         let currentImageData = null;
-        let currentFacingMode = 'user'; // 'user' = frontal, 'environment' = traseira
+        let currentFacingMode = 'user';
+        let permissionDeniedOnce = false;
 
-        // Configurar o canvas com o tamanho da janela
         function resizeCanvas() {
             canvas.width = canvas.offsetWidth;
             canvas.height = (canvas.width * 3) / 4;
@@ -307,15 +415,12 @@
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
 
-        // Iniciar câmera automaticamente ao carregar a página
         window.addEventListener('load', () => {
             startCamera('user');
         });
 
-        // Iniciar câmera
         async function startCamera(facingMode = 'user') {
             try {
-                // Parar stream anterior se existir
                 if (stream) {
                     stream.getTracks().forEach(track => track.stop());
                 }
@@ -323,6 +428,7 @@
                 status.textContent = '⏳ Acessando câmera...';
                 status.className = '';
                 currentFacingMode = facingMode;
+                permissionModal.classList.remove('show');
 
                 const constraints = {
                     video: {
@@ -345,7 +451,10 @@
                 captureBtn.disabled = false;
                 downloadBtn.disabled = true;
 
-                // Atualizar botões de câmera
+                cameraToggle.style.display = 'flex';
+                controlButtons.style.display = 'flex';
+                downloadGroup.style.display = 'flex';
+
                 if (facingMode === 'user') {
                     frontBtn.classList.add('active');
                     backBtn.classList.remove('active');
@@ -354,20 +463,33 @@
                     frontBtn.classList.remove('active');
                 }
 
+                permissionDeniedOnce = false;
+
             } catch (error) {
                 console.error('Erro ao acessar câmera:', error);
-                status.textContent = '❌ Erro: Permissão de câmera negada. Verifique as configurações do seu celular.';
-                status.className = 'error';
+                
+                if (!permissionDeniedOnce) {
+                    permissionDeniedOnce = true;
+                    status.textContent = '❌ Permissão negada. Clique no botão abaixo para permitir.';
+                    status.className = 'error';
+                    permissionModal.classList.add('show');
+                } else {
+                    status.textContent = '❌ Não foi possível acessar a câmera.';
+                    status.className = 'error';
+                    permissionModal.classList.remove('show');
+                }
             }
         }
 
-        // Mudar câmera
+        function retryPermission() {
+            startCamera('user');
+        }
+
         function switchCamera(facingMode) {
             if (currentFacingMode === facingMode) return;
             startCamera(facingMode);
         }
 
-        // Parar câmera
         function stopCamera() {
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
@@ -385,7 +507,6 @@
             downloadBtn.disabled = !currentImageData;
         }
 
-        // Capturar imagem
         function captureImage() {
             if (!stream) {
                 status.textContent = '❌ Câmera não está ativa.';
@@ -397,7 +518,6 @@
                 canvas.width = video.videoWidth;
                 canvas.height = video.videoHeight;
                 
-                // Se for câmera frontal, espelhar a imagem
                 if (currentFacingMode === 'user') {
                     ctx.save();
                     ctx.scale(-1, 1);
@@ -410,7 +530,6 @@
                 canvas.classList.add('active');
                 video.classList.remove('active');
 
-                // Converter canvas para blob
                 canvas.toBlob(blob => {
                     const url = URL.createObjectURL(blob);
                     capturedImages.push({
@@ -419,7 +538,6 @@
                         timestamp: new Date().toLocaleTimeString()
                     });
 
-                    // Adicionar à galeria
                     const img = document.createElement('img');
                     img.src = url;
                     img.title = capturedImages[capturedImages.length - 1].timestamp;
@@ -442,7 +560,6 @@
             }
         }
 
-        // Download da imagem
         function downloadImage() {
             if (!currentImageData) {
                 status.textContent = '❌ Nenhuma imagem para download.';
