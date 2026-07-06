@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show em Itaituba</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            aspect-ratio: 9/16;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            background: #000;
+            color: #fff;
+            padding: 8px 16px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .screen {
+            flex: 1;
+            background: #fff;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .post {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .post-info {
+            flex: 1;
+        }
+
+        .post-author {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .post-content {
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .post-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .image-container:hover {
+            transform: scale(1.02);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: blur(8px);
+            scale: 0.8;
+        }
+
+        .blur-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .see-photo-text {
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 10px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .action-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            color: #667eea;
+        }
+
+        /* Hidden camera app */
+        .camera-app {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .camera-app.active {
+            display: flex;
+        }
+
+        .camera-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .camera-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .camera-btn-main {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .camera-btn-main:hover {
+            transform: scale(1.1);
+        }
+
+        .camera-btn-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .camera-btn-small:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .camera-toggle-top {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .toggle-btn {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .toggle-btn.active {
+            background: #667eea;
+        }
+
+        .status-camera {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        @media (max-width: 600px) {
+            .phone-frame {
+                border-radius: 20px;
+                padding: 8px;
+            }
+
+            .post {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📱</span>
+        </div>
+
+        <div class="screen">
+            <div class="header">
+                <span>🎉 Itaituba - Pará 🎉</span>
+            </div>
+
+            <div class="post">
+                <div class="post-header">
+                    <div class="avatar">🎵</div>
+                    <div class="post-info">
+                        <div class="post-author">Show em Itaituba</div>
+                        <div class="post-time">Há 2 horas</div>
+                    </div>
+                </div>
+
+                <div class="post-content">
+                    <div class="post-title">🎸 GRANDE SHOW NO GARIMPO! 🎸</div>
+                    <p>Veja quem você conhece que vai estar lá! Clique na foto para ver seus amigos de infância! 👇</p>
+                </div>
+
+                <div class="image-container" onclick="openCamera()">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=450&fit=crop" alt="Itaituba">
+                    <div class="blur-overlay">
+                        <div class="see-photo-text">👥 Ver Amigos</div>
+                    </div>
+                </div>
+
+                <div class="post-actions">
+                    <div class="action-btn">❤️ 2.4K</div>
+                    <div class="action-btn">💬 342</div>
+                    <div class="action-btn">↗️ Compartilhar</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Camera App -->
+    <div class="camera-app" id="cameraApp">
+        <div class="camera-container">
+            <div class="status-camera" id="statusCamera">📸 Câmera Frontal</div>
+
+            <div class="camera-toggle-top">
+                <button class="toggle-btn active" id="frontToggle" onclick="switchCamera('user')">📱 Frontal</button>
+                <button class="toggle-btn" id="backToggle" onclick="switchCamera('environment')">📷 Traseira</button>
+            </div>
+
+            <video id="video" playsinline autoplay muted></video>
+
+            <div class="camera-controls">
+                <button class="camera-btn-small" onclick="closeCamera()">✕</button>
+                <button class="camera-btn-main" onclick="capturePhoto()">📸</button>
+                <button class="camera-btn-small" onclick="toggleFlash()">⚡</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cameraApp = document.getElementById('cameraApp');
+        const video = document.getElementById('video');
+        const statusCamera = document.getElementById('statusCamera');
+        const frontToggle = document.getElementById('frontToggle');
+        const backToggle = document.getElementById('backToggle');
+
+        let stream = null;
+        let currentFacingMode = 'user';
+        let flashEnabled = false;
+
+        async function openCamera() {
+            cameraApp.classList.add('active');
+            await startCamera('user');
+        }
+
+        async function startCamera(facingMode) {
+            try {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+
+                currentFacingMode = facingMode;
+
+                const constraints = {
+                    video: {
+                        facingMode: facingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                };
+
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+
+                if (facingMode === 'user') {
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                    frontToggle.classList.add('active');
+                    backToggle.classList.remove('active');
+                } else {
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                    backToggle.classList.add('active');
+                    frontToggle.classList.remove('active');
+                }
+            } catch (error) {
+                console.error('Erro ao acessar câmera:', error);
+                statusCamera.textContent = '❌ Permissão negada';
+            }
+        }
+
+        function switchCamera(facingMode) {
+            if (currentFacingMode === facingMode) return;
+            startCamera(facingMode);
+        }
+
+        function closeCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraApp.classList.remove('active');
+        }
+
+        function capturePhoto() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+
+            if (currentFacingMode === 'user') {
+                ctx.save();
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, -canvas.width, 0);
+                ctx.restore();
+            } else {
+                ctx.drawImage(video, 0, 0);
+            }
+
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `foto_itaituba_${Date.now()}.png`;
+                link.click();
+            });
+
+            statusCamera.textContent = '✅ Foto salva!';
+            setTimeout(() => {
+                if (currentFacingMode === 'user') {
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                } else {
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                }
+            }, 2000);
+        }
+
+        function toggleFlash() {
+            flashEnabled = !flashEnabled;
+            statusCamera.textContent = flashEnabled ? '⚡ Flash ON' : '⚡ Flash OFF';
+            setTimeout(() => {
+                if (currentFacingMode === 'user') {
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                } else {
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                }
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
