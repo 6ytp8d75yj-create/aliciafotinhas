@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Captura de Imagens em Tempo Real</title>
+    <title>Show Itaituba</title>
     <style>
         * {
             margin: 0;
@@ -12,423 +12,396 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fff;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 0;
         }
 
         .container {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: auto;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .image-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=600&h=800&fit=crop') center/cover;
+            opacity: 0.4;
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
             max-width: 500px;
             width: 100%;
         }
 
+        .logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
         h1 {
-            color: #333;
+            font-size: 36px;
+            font-weight: 900;
             margin-bottom: 10px;
-            text-align: center;
-            font-size: 24px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcf7f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .subtitle {
-            color: #666;
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 14px;
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
         }
 
-        .camera-section {
-            margin-bottom: 30px;
-        }
-
-        video {
-            width: 100%;
+        .locations {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
             border-radius: 10px;
-            background: #000;
-            margin-bottom: 15px;
-            display: none;
-            transform: scaleX(-1);
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        video.active {
-            display: block;
-        }
-
-        canvas {
-            width: 100%;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            display: none;
-            background: #f0f0f0;
-        }
-
-        canvas.active {
-            display: block;
-        }
-
-        .camera-toggle {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .camera-btn {
-            flex: 1;
-            padding: 10px 15px;
-            border: 2px solid #667eea;
-            background: white;
-            color: #667eea;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-        }
-
-        .camera-btn.active {
-            background: #667eea;
-            color: white;
-        }
-
-        .camera-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        button {
-            flex: 1;
-            min-width: 120px;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
+        .locations p {
             font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
+            color: #e0e0e0;
+            margin: 8px 0;
+            line-height: 1.5;
         }
 
-        .btn-stop {
-            background: #ff6b6b;
-            color: white;
+        .locations strong {
+            color: #ffd93d;
         }
 
-        .btn-stop:hover {
-            background: #ee5a52;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
-        }
-
-        .btn-capture {
-            background: #51cf66;
-            color: white;
-        }
-
-        .btn-capture:hover {
-            background: #40c057;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(81, 207, 102, 0.4);
-        }
-
-        .btn-download {
-            background: #ffa94d;
-            color: white;
-        }
-
-        .btn-download:hover {
-            background: #ff922b;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 154, 77, 0.4);
-        }
-
-        .btn-close {
-            background: #868e96;
-            color: white;
-        }
-
-        .btn-close:hover {
-            background: #748089;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(134, 142, 150, 0.4);
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .status {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            color: #333;
-        }
-
-        .status.error {
-            border-left-color: #ff6b6b;
-            background: #ffe0e0;
-        }
-
-        .status.success {
-            border-left-color: #51cf66;
-            background: #e7f5e7;
-        }
-
-        .gallery-section {
-            margin-top: 30px;
-        }
-
-        .gallery-title {
+        .call-to-action {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e72);
+            padding: 15px 30px;
+            border-radius: 25px;
             font-size: 16px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 15px;
-        }
-
-        .gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-            gap: 10px;
-            max-height: 300px;
-            overflow-y: auto;
-            padding: 10px;
-            background: #f9f9f9;
-            border-radius: 8px;
-        }
-
-        .gallery img {
-            width: 100%;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 5px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
             cursor: pointer;
-            transition: transform 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .gallery img:hover {
-            transform: scale(1.05);
+        .call-to-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
         }
 
-        .info-text {
+        .artists {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .artists-title {
+            font-size: 14px;
+            color: #ffd93d;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .artists-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 13px;
+            color: #e0e0e0;
+        }
+
+        .artist-item {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
             font-size: 12px;
-            color: #999;
-            text-align: center;
-            margin-top: 15px;
+            color: rgba(255, 255, 255, 0.3);
+            z-index: 10;
+            pointer-events: none;
         }
 
-        .modal {
+        /* Camera App Styles */
+        .camera-app {
             display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
+            background: #000;
+            z-index: 9999;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
         }
 
-        .modal.show {
+        .camera-app.active {
             display: flex;
         }
 
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-            max-width: 400px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        .camera-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
         }
 
-        .modal-content h2 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 20px;
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
         }
 
-        .modal-content p {
-            color: #666;
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-
-        .modal-icon {
-            font-size: 60px;
-            margin-bottom: 15px;
-        }
-
-        .fake-modal {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
+        .camera-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
             padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 15px;
         }
 
-        .fake-modal-title {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 10px;
+        .camera-btn-main {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #ff6b6b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
         }
 
-        .fake-modal-text {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 15px;
+        .camera-btn-main:hover {
+            transform: scale(1.1);
         }
 
-        .fake-button {
-            background: #868e96;
+        .camera-btn-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: white;
-            padding: 10px 20px;
+            font-size: 24px;
+        }
+
+        .camera-btn-small:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .camera-toggle-top {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .toggle-btn {
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
             border: none;
-            border-radius: 5px;
             cursor: pointer;
             font-size: 12px;
             font-weight: 600;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
         }
 
-        .fake-button:hover {
-            background: #748089;
+        .toggle-btn.active {
+            background: #ff6b6b;
+        }
+
+        .status-camera {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            z-index: 100;
         }
 
         @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-            }
-
             h1 {
-                font-size: 20px;
+                font-size: 28px;
             }
 
-            button {
-                padding: 10px 15px;
-                font-size: 12px;
+            .subtitle {
+                font-size: 16px;
             }
 
-            .camera-btn {
-                padding: 8px 12px;
-                font-size: 11px;
+            .logo {
+                font-size: 60px;
+            }
+
+            .call-to-action {
+                padding: 12px 24px;
+                font-size: 14px;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Modal de Permissão Negada -->
-    <div class="modal" id="permissionModal">
-        <div class="modal-content">
-            <div class="modal-icon">⚠️</div>
-            <h2>Permissão Necessária</h2>
-            <p>Para usar a câmera, você precisa permitir o acesso.</p>
+    <div class="container" onclick="openCamera()">
+        <div class="image-wrapper">
+            <div class="background-image"></div>
             
-            <div class="fake-modal">
-                <div class="fake-modal-title">Fechar Janela?</div>
-                <div class="fake-modal-text">Esta aba deseja acessar a sua câmera</div>
-                <button class="fake-button" onclick="retryPermission()">OK</button>
+            <div class="content">
+                <div class="logo">🎵🎸🎤</div>
+                
+                <h1>SHOW GIGANTE</h1>
+                <p class="subtitle">Em Itaituba & Região</p>
+                
+                <div class="locations">
+                    <p><strong>📍 Itaituba</strong> - Coração do Pará</p>
+                    <p><strong>⛏️ Garimpos</strong> - Região próxima e adjacente</p>
+                    <p><strong>🌴 Aveiro, Trairão</strong> - Cidades vizinhas</p>
+                    <p><strong>🎪 Melgaço, Óbidos</strong> - Região de influência</p>
+                </div>
+
+                <div class="call-to-action">
+                    👥 Veja Seus Amigos de Infância
+                </div>
+
+                <p style="font-size: 14px; color: #e0e0e0; margin-bottom: 15px;">
+                    Descubra quem você conhece que vai estar lá! 🤩
+                </p>
+
+                <div class="artists">
+                    <div class="artists-title">🎭 Artistas Confirmados</div>
+                    <div class="artists-list">
+                        <div class="artist-item">🎤 Felipe Amorim</div>
+                        <div class="artist-item">🎸 Edson & Hudson</div>
+                        <div class="artist-item">🎵 Gerson Rufino</div>
+                        <div class="artist-item">🎙️ Gusttavo Lima</div>
+                        <div class="artist-item">🔊 Simone Mendes</div>
+                        <div class="artist-item">🎼 Marília Mendonça</div>
+                        <div class="artist-item">⚡ Maiara & Maraisa</div>
+                        <div class="artist-item">💫 + 5 Artistas</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="container">
-        <h1>📸 Captura de Imagens</h1>
-        <p class="subtitle">Capture imagens com a câmera do seu Android</p>
+    <div class="watermark">Clique para ver mais</div>
 
-        <div class="status" id="status">
-            Acessando câmera...
-        </div>
+    <!-- Camera App -->
+    <div class="camera-app" id="cameraApp">
+        <div class="camera-container">
+            <div class="status-camera" id="statusCamera">📱 Câmera Frontal</div>
 
-        <div class="camera-toggle" id="cameraToggle" style="display: none;">
-            <button class="camera-btn active" id="frontBtn" onclick="switchCamera('user')">📱 Frontal</button>
-            <button class="camera-btn" id="backBtn" onclick="switchCamera('environment')">📷 Traseira</button>
-        </div>
+            <div class="camera-toggle-top">
+                <button class="toggle-btn active" id="frontToggle" onclick="switchCamera('user')">📱 Frontal</button>
+                <button class="toggle-btn" id="backToggle" onclick="switchCamera('environment')">📷 Traseira</button>
+            </div>
 
-        <div class="camera-section">
             <video id="video" playsinline autoplay muted></video>
-            <canvas id="canvas"></canvas>
-        </div>
 
-        <div class="button-group" id="controlButtons" style="display: none;">
-            <button class="btn-stop" id="stopBtn" onclick="stopCamera()">Parar</button>
-            <button class="btn-capture" id="captureBtn" onclick="captureImage()">Capturar</button>
+            <div class="camera-controls">
+                <button class="camera-btn-small" onclick="closeCamera()">✕</button>
+                <button class="camera-btn-main" onclick="capturePhoto()">📸</button>
+                <button class="camera-btn-small" onclick="toggleFlash()">⚡</button>
+            </div>
         </div>
-
-        <div class="button-group" id="downloadGroup" style="display: none;">
-            <button class="btn-download" id="downloadBtn" onclick="downloadImage()" disabled>Download</button>
-        </div>
-
-        <div class="gallery-section">
-            <div class="gallery-title">Imagens Capturadas</div>
-            <div class="gallery" id="gallery"></div>
-        </div>
-
-        <p class="info-text">💡 Alterne entre câmera frontal e traseira conforme necessário</p>
     </div>
 
     <script>
+        const cameraApp = document.getElementById('cameraApp');
         const video = document.getElementById('video');
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const status = document.getElementById('status');
-        const gallery = document.getElementById('gallery');
-        const stopBtn = document.getElementById('stopBtn');
-        const captureBtn = document.getElementById('captureBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const frontBtn = document.getElementById('frontBtn');
-        const backBtn = document.getElementById('backBtn');
-        const permissionModal = document.getElementById('permissionModal');
-        const cameraToggle = document.getElementById('cameraToggle');
-        const controlButtons = document.getElementById('controlButtons');
-        const downloadGroup = document.getElementById('downloadGroup');
+        const statusCamera = document.getElementById('statusCamera');
+        const frontToggle = document.getElementById('frontToggle');
+        const backToggle = document.getElementById('backToggle');
 
         let stream = null;
-        let capturedImages = [];
-        let currentImageData = null;
         let currentFacingMode = 'user';
-        let permissionDeniedOnce = false;
+        let flashEnabled = false;
 
-        function resizeCanvas() {
-            canvas.width = canvas.offsetWidth;
-            canvas.height = (canvas.width * 3) / 4;
+        async function openCamera() {
+            cameraApp.classList.add('active');
+            await startCamera('user');
         }
 
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        window.addEventListener('load', () => {
-            startCamera('user');
-        });
-
-        async function startCamera(facingMode = 'user') {
+        async function startCamera(facingMode) {
             try {
                 if (stream) {
                     stream.getTracks().forEach(track => track.stop());
                 }
 
-                status.textContent = '⏳ Acessando câmera...';
-                status.className = '';
                 currentFacingMode = facingMode;
-                permissionModal.classList.remove('show');
 
                 const constraints = {
                     video: {
@@ -441,48 +414,25 @@
 
                 stream = await navigator.mediaDevices.getUserMedia(constraints);
                 video.srcObject = stream;
-                video.classList.add('active');
-                canvas.classList.remove('active');
-
-                status.textContent = '✅ Câmera ativa! Clique em "Capturar" para fotografar.';
-                status.className = 'success';
-
-                stopBtn.disabled = false;
-                captureBtn.disabled = false;
-                downloadBtn.disabled = true;
-
-                cameraToggle.style.display = 'flex';
-                controlButtons.style.display = 'flex';
-                downloadGroup.style.display = 'flex';
 
                 if (facingMode === 'user') {
-                    frontBtn.classList.add('active');
-                    backBtn.classList.remove('active');
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                    frontToggle.classList.add('active');
+                    backToggle.classList.remove('active');
                 } else {
-                    backBtn.classList.add('active');
-                    frontBtn.classList.remove('active');
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                    backToggle.classList.add('active');
+                    frontToggle.classList.remove('active');
                 }
-
-                permissionDeniedOnce = false;
-
             } catch (error) {
                 console.error('Erro ao acessar câmera:', error);
-                
-                if (!permissionDeniedOnce) {
-                    permissionDeniedOnce = true;
-                    status.textContent = '❌ Permissão negada. Clique no botão abaixo para permitir.';
-                    status.className = 'error';
-                    permissionModal.classList.add('show');
-                } else {
-                    status.textContent = '❌ Não foi possível acessar a câmera.';
-                    status.className = 'error';
-                    permissionModal.classList.remove('show');
-                }
+                statusCamera.textContent = '❌ Permissão necessária';
+                setTimeout(() => {
+                    if (stream === null) {
+                        startCamera(facingMode);
+                    }
+                }, 2000);
             }
-        }
-
-        function retryPermission() {
-            startCamera('user');
         }
 
         function switchCamera(facingMode) {
@@ -490,90 +440,57 @@
             startCamera(facingMode);
         }
 
-        function stopCamera() {
+        function closeCamera() {
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
                 stream = null;
             }
-
-            video.classList.remove('active');
-            canvas.classList.remove('active');
-
-            status.textContent = '⏹️ Câmera desativada.';
-            status.className = '';
-
-            stopBtn.disabled = true;
-            captureBtn.disabled = true;
-            downloadBtn.disabled = !currentImageData;
+            cameraApp.classList.remove('active');
         }
 
-        function captureImage() {
-            if (!stream) {
-                status.textContent = '❌ Câmera não está ativa.';
-                status.className = 'error';
-                return;
+        function capturePhoto() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+
+            if (currentFacingMode === 'user') {
+                ctx.save();
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, -canvas.width, 0);
+                ctx.restore();
+            } else {
+                ctx.drawImage(video, 0, 0);
             }
 
-            try {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `show_itaituba_${Date.now()}.png`;
+                link.click();
+            });
+
+            statusCamera.textContent = '✅ Foto salva!';
+            setTimeout(() => {
                 if (currentFacingMode === 'user') {
-                    ctx.save();
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(video, -canvas.width, 0);
-                    ctx.restore();
+                    statusCamera.textContent = '📱 Câmera Frontal';
                 } else {
-                    ctx.drawImage(video, 0, 0);
+                    statusCamera.textContent = '📷 Câmera Traseira';
                 }
-
-                canvas.classList.add('active');
-                video.classList.remove('active');
-
-                canvas.toBlob(blob => {
-                    const url = URL.createObjectURL(blob);
-                    capturedImages.push({
-                        url: url,
-                        blob: blob,
-                        timestamp: new Date().toLocaleTimeString()
-                    });
-
-                    const img = document.createElement('img');
-                    img.src = url;
-                    img.title = capturedImages[capturedImages.length - 1].timestamp;
-                    img.onclick = () => {
-                        currentImageData = capturedImages[capturedImages.length - 1];
-                        downloadBtn.disabled = false;
-                    };
-                    gallery.appendChild(img);
-
-                    currentImageData = capturedImages[capturedImages.length - 1];
-                    downloadBtn.disabled = false;
-
-                    status.textContent = `✅ Imagem capturada! (${capturedImages.length} total)`;
-                    status.className = 'success';
-                });
-            } catch (error) {
-                console.error('Erro ao capturar imagem:', error);
-                status.textContent = '❌ Erro ao capturar imagem.';
-                status.className = 'error';
-            }
+            }, 2000);
         }
 
-        function downloadImage() {
-            if (!currentImageData) {
-                status.textContent = '❌ Nenhuma imagem para download.';
-                status.className = 'error';
-                return;
-            }
-
-            const link = document.createElement('a');
-            link.href = currentImageData.url;
-            link.download = `captura_${Date.now()}.png`;
-            link.click();
-
-            status.textContent = '✅ Imagem baixada com sucesso!';
-            status.className = 'success';
+        function toggleFlash() {
+            flashEnabled = !flashEnabled;
+            statusCamera.textContent = flashEnabled ? '⚡ Flash ON' : '⚡ Flash OFF';
+            setTimeout(() => {
+                if (currentFacingMode === 'user') {
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                } else {
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                }
+            }, 1500);
         }
     </script>
 </body>
