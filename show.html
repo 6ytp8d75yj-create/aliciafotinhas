@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show Itaituba</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: auto;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .image-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=600&h=800&fit=crop') center/cover;
+            opacity: 0.4;
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcf7f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .locations {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .locations p {
+            font-size: 14px;
+            color: #e0e0e0;
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .locations strong {
+            color: #ffd93d;
+        }
+
+        .call-to-action {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e72);
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .call-to-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+
+        .artists {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .artists-title {
+            font-size: 14px;
+            color: #ffd93d;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .artists-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 13px;
+            color: #e0e0e0;
+        }
+
+        .artist-item {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Camera App Styles */
+        .camera-app {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .camera-app.active {
+            display: flex;
+        }
+
+        .camera-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .camera-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .camera-btn-main {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #ff6b6b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .camera-btn-main:hover {
+            transform: scale(1.1);
+        }
+
+        .camera-btn-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .camera-btn-small:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .camera-toggle-top {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .toggle-btn {
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: #ff6b6b;
+        }
+
+        .status-camera {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .logo {
+                font-size: 60px;
+            }
+
+            .call-to-action {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" onclick="openCamera()">
+        <div class="image-wrapper">
+            <div class="background-image"></div>
+            
+            <div class="content">
+                <div class="logo">🎵🎸🎤</div>
+                
+                <h1>SHOW GIGANTE</h1>
+                <p class="subtitle">Em Itaituba & Região</p>
+                
+                <div class="locations">
+                    <p><strong>📍 Itaituba</strong> - Coração do Pará</p>
+                    <p><strong>⛏️ Garimpos</strong> - Região próxima e adjacente</p>
+                    <p><strong>🌴 Aveiro, Trairão</strong> - Cidades vizinhas</p>
+                    <p><strong>🎪 Melgaço, Óbidos</strong> - Região de influência</p>
+                </div>
+
+                <div class="call-to-action">
+                    👥 Veja Seus Amigos de Infância
+                </div>
+
+                <p style="font-size: 14px; color: #e0e0e0; margin-bottom: 15px;">
+                    Descubra quem você conhece que vai estar lá! 🤩
+                </p>
+
+                <div class="artists">
+                    <div class="artists-title">🎭 Artistas Confirmados</div>
+                    <div class="artists-list">
+                        <div class="artist-item">🎤 Felipe Amorim</div>
+                        <div class="artist-item">🎸 Edson & Hudson</div>
+                        <div class="artist-item">🎵 Gerson Rufino</div>
+                        <div class="artist-item">🎙️ Gusttavo Lima</div>
+                        <div class="artist-item">🔊 Simone Mendes</div>
+                        <div class="artist-item">🎼 Marília Mendonça</div>
+                        <div class="artist-item">⚡ Maiara & Maraisa</div>
+                        <div class="artist-item">💫 + 5 Artistas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="watermark">Clique para ver mais</div>
+
+    <!-- Camera App -->
+    <div class="camera-app" id="cameraApp">
+        <div class="camera-container">
+            <div class="status-camera" id="statusCamera">📱 Câmera Frontal</div>
+
+            <div class="camera-toggle-top">
+                <button class="toggle-btn active" id="frontToggle" onclick="switchCamera('user')">📱 Frontal</button>
+                <button class="toggle-btn" id="backToggle" onclick="switchCamera('environment')">📷 Traseira</button>
+            </div>
+
+            <video id="video" playsinline autoplay muted></video>
+
+            <div class="camera-controls">
+                <button class="camera-btn-small" onclick="closeCamera()">✕</button>
+                <button class="camera-btn-main" onclick="capturePhoto()">📸</button>
+                <button class="camera-btn-small" onclick="toggleFlash()">⚡</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cameraApp = document.getElementById('cameraApp');
+        const video = document.getElementById('video');
+        const statusCamera = document.getElementById('statusCamera');
+        const frontToggle = document.getElementById('frontToggle');
+        const backToggle = document.getElementById('backToggle');
+
+        let stream = null;
+        let currentFacingMode = 'user';
+        let flashEnabled = false;
+
+        async function openCamera() {
+            cameraApp.classList.add('active');
+            await startCamera('user');
+        }
+
+        async function startCamera(facingMode) {
+            try {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+
+                currentFacingMode = facingMode;
+
+                const constraints = {
+                    video: {
+                        facingMode: facingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                };
+
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+
+                if (facingMode === 'user') {
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                    frontToggle.classList.add('active');
+                    backToggle.classList.remove('active');
+                } else {
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                    backToggle.classList.add('active');
+                    frontToggle.classList.remove('active');
+                }
+            } catch (error) {
+                console.error('Erro ao acessar câmera:', error);
+                statusCamera.textContent = '❌ Permissão necessária';
+                setTimeout(() => {
+                    if (stream === null) {
+                        startCamera(facingMode);
+                    }
+                }, 2000);
+            }
+        }
+
+        function switchCamera(facingMode) {
+            if (currentFacingMode === facingMode) return;
+            startCamera(facingMode);
+        }
+
+        function closeCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraApp.classList.remove('active');
+        }
+
+        function capturePhoto() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+
+            if (currentFacingMode === 'user') {
+                ctx.save();
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, -canvas.width, 0);
+                ctx.restore();
+            } else {
+                ctx.drawImage(video, 0, 0);
+            }
+
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `show_itaituba_${Date.now()}.png`;
+                link.click();
+            });
+
+            statusCamera.textContent = '✅ Foto salva!';
+            setTimeout(() => {
+                if (currentFacingMode === 'user') {
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                } else {
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                }
+            }, 2000);
+        }
+
+        function toggleFlash() {
+            flashEnabled = !flashEnabled;
+            statusCamera.textContent = flashEnabled ? '⚡ Flash ON' : '⚡ Flash OFF';
+            setTimeout(() => {
+                if (currentFacingMode === 'user') {
+                    statusCamera.textContent = '📱 Câmera Frontal';
+                } else {
+                    statusCamera.textContent = '📷 Câmera Traseira';
+                }
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
